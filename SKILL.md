@@ -1,9 +1,11 @@
 ---
 name: wechat-article-crawler
-description: Use when you need to crawl WeChat public account articles — searching accounts via Sogou/mp.weixin backend, fetching article lists by fakeid, downloading full article content, or extracting text/metadata from mp.weixin.qq.com URLs. Triggers when user says "爬公众号"、"抓微信文章"、"爬全文"、"搜狗搜微信"、"批量下载公众号"、"小声比比爬取"、"扒帖子".
+description: Use when you need to crawl WeChat public account articles — searching accounts via mp.weixin backend, fetching article lists by fakeid, downloading full article content, or extracting text/metadata from mp.weixin.qq.com URLs. Triggers when user says "爬公众号"、"抓微信文章"、"爬全文"、"搜狗搜微信"、"批量下载公众号"、"扒帖子"、"crawl wechat"、"scrape mp articles".
 ---
 
 # 微信公众号文章爬取全链路
+
+> 适配所有支持 Tool Use 的 AI Agent（Claude、GPT、Gemini、Cursor、Continue 等），也可单独作为命令行工具使用。
 
 ## 概述
 

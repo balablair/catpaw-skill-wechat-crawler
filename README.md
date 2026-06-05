@@ -1,8 +1,10 @@
-# 🦐 wechat-article-crawler
+# wechat-article-crawler
 
-微信公众号文章全链路爬取工具，支持：搜索账号 → 批量拉文章列表 → 下载全文 → 输出 JSON。
+微信公众号文章全链路爬取工具。
 
-也是一个 [CatPaw](https://catpaw.app) Skill，AI 直接识别并使用。
+搜索账号 → 批量拉文章列表 → 下载全文 → 输出 JSON，三步搞定。
+
+适配所有支持 Tool Use 的 AI Agent（Claude Code、Cursor、Windsurf、Continue、Cline 等），也可以完全脱离 AI 单独作为命令行工具使用。
 
 ---
 
@@ -14,23 +16,31 @@
 pip install requests beautifulsoup4
 ```
 
-### 2. 获取凭证（一次性）
+### 2. 获取凭证（一次性，5 分钟）
 
-登录 [mp.weixin.qq.com](https://mp.weixin.qq.com)，打开浏览器 DevTools → Network，随便点一个请求，从 Request Headers 抄：
+登录 [mp.weixin.qq.com](https://mp.weixin.qq.com)，打开浏览器 DevTools → Network，随便点一个请求，从 Request Headers 抄两个值：
 
-- `Cookie`：整行复制（很长）
-- `token`：URL 参数里的纯数字，如 `token=1705903809`
+- **Cookie**：整行复制（很长，完整复制）
+- **token**：URL 参数里的纯数字，如 `token=1705903809`
+
+> 有效期通常 1-7 天，失效后重新登录抄一次即可。
 
 ### 3. 运行
 
 ```bash
-# 方式一：环境变量（推荐，避免 token 泄漏）
+# 推荐：用环境变量传凭证，避免 token 出现在命令历史里
 export WX_TOKEN="1705903809"
 export WX_COOKIE="bizuin=xxx; data_ticket=xxx; ..."
-python3 crawl_wechat.py --account "小声比比" --count 50 --output xiaosheng.json
 
-# 方式二：命令行参数
-python3 crawl_wechat.py --account "AI产品阿颖" --count 30 --token "1705903809" --cookie "bizuin=xxx..."
+python3 crawl_wechat.py --account "小声比比" --count 50 --output xiaosheng.json
+```
+
+也可以直接用参数传：
+
+```bash
+python3 crawl_wechat.py --account "AI产品阿颖" --count 30 \
+  --token "1705903809" \
+  --cookie "bizuin=xxx; data_ticket=xxx; ..."
 ```
 
 ### 4. 输出格式
@@ -70,31 +80,40 @@ python3 crawl_wechat.py --account "AI产品阿颖" --count 30 --token "170590380
 
 ---
 
-## 常见错误
+## 给 AI Agent 使用
 
-| 错误 | 原因 | 解决 |
-|------|------|------|
-| `Cookie/Token 已过期` | session 失效（1-7天） | 重新登录 mp.weixin.qq.com 抄新凭证 |
-| `找不到公众号` | 名称有误 | 先在网页版确认准确名称 |
-| 正文为空（0字） | 需登录才能看 / JS渲染 | 带上登录态 cookie 重试 |
-| 请求被限流 | 太快 | 脚本已内置限速，不要修改 sleep 值 |
+把 `SKILL.md` 放到你的 Agent 能读到的 skills/rules 目录，Agent 就能理解并执行整套爬取链路。
 
----
-
-## 作为 CatPaw Skill 安装
-
+**Claude Code / claude.md**
 ```bash
-mkdir -p ~/.catpaw/skills/wechat-article-crawler
+mkdir -p ~/.claude/skills/wechat-article-crawler
 curl -sL https://raw.githubusercontent.com/balablair/catpaw-skill-wechat-crawler/main/SKILL.md \
-  -o ~/.catpaw/skills/wechat-article-crawler/SKILL.md
+  -o ~/.claude/skills/wechat-article-crawler/SKILL.md
 ```
 
-安装后，在 CatPaw 里说「帮我爬一下 XX 公众号」，AI 会自动加载这套链路。
+**Cursor / .cursorrules**
+```bash
+curl -sL https://raw.githubusercontent.com/balablair/catpaw-skill-wechat-crawler/main/SKILL.md \
+  >> .cursorrules
+```
+
+**通用（任意支持系统提示的 Agent）**：直接把 `SKILL.md` 内容粘贴进 system prompt 或 context 即可。
 
 ---
 
-## 注意事项
+## 常见错误
 
-- 本工具使用微信公众号后台的**非公开接口**，仅供个人研究用途
-- Cookie 属于个人凭证，**不要泄露或共享**
-- 请求间隔已内置（列表 8s/页，正文 3s/篇），请勿删除，否则触发人机验证
+| 错误信息 | 原因 | 解决方法 |
+|---------|------|---------|
+| `Cookie/Token 已过期` | session 失效 | 重新登录 mp.weixin.qq.com 抄新凭证 |
+| `找不到公众号` | 名称有误 | 先在网页版搜索确认准确名称 |
+| 正文为空（0 字） | 文章需登录可见 / JS 渲染 | 带上登录态 cookie 重试 |
+| 触发验证码 | 请求太快 | 脚本已内置限速，不要修改 sleep 值 |
+
+---
+
+## 注意
+
+- 本工具调用的是微信公众号后台**非公开接口**，仅供个人研究用途
+- Cookie 是个人凭证，**不要泄露或共享**
+- 内置限速：列表接口 8s/页，正文接口 3s/篇，请勿删除，否则触发封禁
