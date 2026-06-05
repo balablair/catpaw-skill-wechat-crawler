@@ -87,13 +87,13 @@ python3 crawl_wechat.py --account "AI产品阿颖" --count 30 \
 **Claude Code / claude.md**
 ```bash
 mkdir -p ~/.claude/skills/wechat-article-crawler
-curl -sL https://raw.githubusercontent.com/balablair/catpaw-skill-wechat-crawler/main/SKILL.md \
+curl -sL https://raw.githubusercontent.com/balablair/wechat-article-crawler/main/SKILL.md \
   -o ~/.claude/skills/wechat-article-crawler/SKILL.md
 ```
 
 **Cursor / .cursorrules**
 ```bash
-curl -sL https://raw.githubusercontent.com/balablair/catpaw-skill-wechat-crawler/main/SKILL.md \
+curl -sL https://raw.githubusercontent.com/balablair/wechat-article-crawler/main/SKILL.md \
   >> .cursorrules
 ```
 
